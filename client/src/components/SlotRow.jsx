@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowUp, Check, Coffee, Moon, Plus, Sun, Sunrise } from 'lucide-react';
-import { useState } from 'react';
 import { glucoseStatus } from '../constants.js';
 
 const SLOT_ICONS = {
@@ -24,22 +23,9 @@ export default function SlotRow({
   onDelete,
   highlight = false,
 }) {
-  const [confirming, setConfirming] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-
   const SlotIcon = SLOT_ICONS[slot] || Sun;
   const status = reading ? glucoseStatus(reading.value) : null;
   const StatusIcon = status ? STATUS_ICONS[status.key] : null;
-
-  const handleConfirmDelete = async () => {
-    setDeleting(true);
-    try {
-      await onDelete(reading);
-      setConfirming(false);
-    } finally {
-      setDeleting(false);
-    }
-  };
 
   return (
     <li className={`slot-row ${reading ? 'is-logged' : 'is-open'} ${highlight ? 'just-saved' : ''}`}>
@@ -64,45 +50,22 @@ export default function SlotRow({
           </div>
 
           <div className="slot-actions">
-            {confirming ? (
-              <div className="confirm-inline">
-                <button
-                  type="button"
-                  className="btn btn-danger btn-small"
-                  disabled={deleting}
-                  onClick={handleConfirmDelete}
-                >
-                  {deleting ? 'Deleting…' : 'Delete reading'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-small"
-                  disabled={deleting}
-                  onClick={() => setConfirming(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="btn-text"
-                  onClick={() => onEdit(reading)}
-                  aria-label={`Edit ${label} reading`}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="btn-text btn-text-danger"
-                  onClick={() => setConfirming(true)}
-                  aria-label={`Delete ${label} reading`}
-                >
-                  Delete
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              className="btn-text"
+              onClick={() => onEdit(reading)}
+              aria-label={`Edit ${label} reading`}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              className="btn-text btn-text-danger"
+              onClick={() => onDelete(reading)}
+              aria-label={`Delete ${label} reading`}
+            >
+              Delete
+            </button>
           </div>
         </div>
       ) : (

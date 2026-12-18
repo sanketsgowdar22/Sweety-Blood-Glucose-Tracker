@@ -31,7 +31,11 @@ export default function Reports() {
         monthly: monthlyRes.data,
       });
     } catch (err) {
-      setError(getErrorMessage(err));
+      if (!err?.response) {
+        setError("We couldn't reach the server. Check your connection and try again.");
+      } else {
+        setError(getErrorMessage(err));
+      }
     } finally {
       setLoading(false);
     }
@@ -61,10 +65,36 @@ export default function Reports() {
         </div>
       </header>
 
-      {error && <ErrorMessage message={error} variant="banner" />}
+      {error && (
+        <div className="error-retry-box">
+          <ErrorMessage message={error} variant="banner" />
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            onClick={() => fetchReports(selectedDate)}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {loading ? (
-        <p className="loading-text">Loading reports…</p>
+        <div className="reports-layout" aria-busy="true" aria-label="Loading reports">
+          <div className="report-panel skeleton-panel" aria-hidden="true">
+            <div className="skeleton-block skeleton-heading" />
+            <div className="skeleton-block skeleton-bar" />
+          </div>
+          <div className="reports-range-pair" aria-hidden="true">
+            <div className="report-panel skeleton-panel">
+              <div className="skeleton-block skeleton-heading" />
+              <div className="skeleton-block skeleton-bar" />
+            </div>
+            <div className="report-panel skeleton-panel">
+              <div className="skeleton-block skeleton-heading" />
+              <div className="skeleton-block skeleton-bar" />
+            </div>
+          </div>
+        </div>
       ) : (
         <div className="reports-layout">
           <ReportCard title="Daily" report={reports.daily} variant="main" />
