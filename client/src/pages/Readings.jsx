@@ -25,6 +25,8 @@ export default function Readings() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingReading, setEditingReading] = useState(null);
   const [preselectedSlot, setPreselectedSlot] = useState('');
+  const [inlineAddSlot, setInlineAddSlot] = useState('');
+  const [inlineEditId, setInlineEditId] = useState(null);
   const [confirmDeleteReading, setConfirmDeleteReading] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [lastSavedId, setLastSavedId] = useState(null);
@@ -65,6 +67,8 @@ export default function Readings() {
 
   const openAddDialog = (slotValue) => {
     openerRef.current = document.activeElement;
+    setInlineAddSlot('');
+    setInlineEditId(null);
     setEditingReading(null);
     setPreselectedSlot(slotValue);
     setDialogOpen(true);
@@ -72,6 +76,8 @@ export default function Readings() {
 
   const openEditDialog = (reading) => {
     openerRef.current = document.activeElement;
+    setInlineAddSlot('');
+    setInlineEditId(null);
     setEditingReading(reading);
     setPreselectedSlot('');
     setDialogOpen(true);
@@ -121,6 +127,26 @@ export default function Readings() {
     }
   };
 
+  const handleInlineAddSave = async (slot, value) => {
+    const { data } = await apiClient.post('/readings', { date: selectedDate, slot, value });
+    setInlineAddSlot('');
+    setLastSavedId(data.id);
+    showToast('Reading saved.');
+    await fetchReadings(selectedDate);
+  };
+
+  const handleInlineEditSave = async (reading, value) => {
+    const { data } = await apiClient.put(`/readings/${reading.id}`, {
+      date: reading.date,
+      slot: reading.slot,
+      value,
+    });
+    setInlineEditId(null);
+    setLastSavedId(data.id);
+    showToast('Reading updated.');
+    await fetchReadings(selectedDate);
+  };
+
   const handleConfirmDelete = async () => {
     if (!confirmDeleteReading) return;
     setDeleting(true);
@@ -147,6 +173,8 @@ export default function Readings() {
     setSelectedDate(nextDate);
     setEditingReading(null);
     setPreselectedSlot('');
+    setInlineAddSlot('');
+    setInlineEditId(null);
     setDialogOpen(false);
     setConfirmDeleteReading(null);
   };
@@ -248,15 +276,39 @@ export default function Readings() {
           <ol className="day-rail">
             {SLOTS.map((item) => {
               const reading = readingsBySlot.get(item.value) || null;
+              const inlineMode =
+                reading && inlineEditId === reading.id
+                  ? 'edit'
+                  : !reading && inlineAddSlot === item.value
+                    ? 'add'
+                    : null;
+
               return (
                 <SlotRow
                   key={item.value}
                   slot={item.value}
                   label={item.label}
                   reading={reading}
+                  inlineMode={inlineMode}
                   highlight={Boolean(reading && reading.id === lastSavedId)}
-                  onAdd={openAddDialog}
-                  onEdit={openEditDialog}
+                  onStartAdd={(slotValue) => {
+                    setInlineEditId(null);
+                    setInlineAddSlot(slotValue);
+                  }}
+                  onStartEdit={(targetReading) => {
+                    setInlineAddSlot('');
+                    setInlineEditId(targetReading.id);
+                  }}
+                  onOpenFullEdit={openEditDialog}
+                  onCancelInline={() => {
+                    setInlineAddSlot('');
+                    setInlineEditId(null);
+                  }}
+                  onSaveInline={(val) =>
+                    inlineMode === 'edit' && reading
+                      ? handleInlineEditSave(reading, val)
+                      : handleInlineAddSave(item.value, val)
+                  }
                   onDelete={openDeleteDialog}
                 />
               );

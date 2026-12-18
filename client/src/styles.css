@@ -484,6 +484,46 @@ select {
   align-items: center;
 }
 
+.slot-row.is-editing-inline {
+  background: var(--surface);
+}
+
+.slot-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  flex: 1;
+}
+
+.slot-inline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.slot-inline-stepper {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-2);
+}
+
+.slot-inline-input {
+  width: 110px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.slot-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
 .btn-ghost {
   display: inline-flex;
   align-items: center;
