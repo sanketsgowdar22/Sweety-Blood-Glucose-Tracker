@@ -113,3 +113,4 @@ Merged PR history: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Track
 - **Docker** (`PR #9`): full-stack Docker Compose setup (`postgres:16`, Node API, Nginx-served React client)
 - **Versioned database migrations** (`PR #11`): transactional `server/db/migrations/*.sql` runner with `schema_migrations` tracking, Vitest + `globalSetup`
 - **UI polish — shell, Day Rail & reading dialog** (`PR #12`): design tokens (`light`/`dark`), self-hosted Bricolage Grotesque & Atkinson Hyperlegible fonts, accessible mobile tab bar, Day Rail timeline, and native `<dialog>` add/edit modal
+- **UI polish — Reports RangeBar, states & toasts** (`feature/ui-reports-states`): `RangeBar` visual summary, read-only Daily slot breakdown, skeleton loaders, network Retry actions, native `<dialog>` delete confirmation, and accessible `Toast` notifications

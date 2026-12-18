@@ -1,10 +1,12 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import apiClient, { getErrorMessage } from '../api/client.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import ReadingForm from '../components/ReadingForm.jsx';
 import SlotRow from '../components/SlotRow.jsx';
 import { SLOTS } from '../constants.js';
+import { useToast } from '../context/ToastContext.jsx';
 import {
   formatRailHeading,
   formatShortDay,
@@ -14,6 +16,8 @@ import {
 
 export default function Readings() {
   const today = getTodayDateString();
+  const { showToast } = useToast();
+
   const [selectedDate, setSelectedDate] = useState(today);
   const [readings, setReadings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,9 +25,14 @@ export default function Readings() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingReading, setEditingReading] = useState(null);
   const [preselectedSlot, setPreselectedSlot] = useState('');
+  const [inlineAddSlot, setInlineAddSlot] = useState('');
+  const [inlineEditId, setInlineEditId] = useState(null);
+  const [confirmDeleteReading, setConfirmDeleteReading] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [lastSavedId, setLastSavedId] = useState(null);
 
   const openerRef = useRef(null);
+  const deleteOpenerRef = useRef(null);
 
   const fetchReadings = useCallback(async (date) => {
     setLoading(true);
@@ -32,7 +41,11 @@ export default function Readings() {
       const { data } = await apiClient.get('/readings', { params: { date } });
       setReadings(data);
     } catch (err) {
-      setListError(getErrorMessage(err));
+      if (!err?.response) {
+        setListError("We couldn't reach the server. Check your connection and try again.");
+      } else {
+        setListError(getErrorMessage(err));
+      }
     } finally {
       setLoading(false);
     }
@@ -54,6 +67,8 @@ export default function Readings() {
 
   const openAddDialog = (slotValue) => {
     openerRef.current = document.activeElement;
+    setInlineAddSlot('');
+    setInlineEditId(null);
     setEditingReading(null);
     setPreselectedSlot(slotValue);
     setDialogOpen(true);
@@ -61,6 +76,8 @@ export default function Readings() {
 
   const openEditDialog = (reading) => {
     openerRef.current = document.activeElement;
+    setInlineAddSlot('');
+    setInlineEditId(null);
     setEditingReading(reading);
     setPreselectedSlot('');
     setDialogOpen(true);
@@ -73,11 +90,24 @@ export default function Readings() {
     queueMicrotask(() => openerRef.current?.focus?.());
   };
 
+  const openDeleteDialog = (reading) => {
+    deleteOpenerRef.current = document.activeElement;
+    setConfirmDeleteReading(reading);
+  };
+
+  const closeDeleteDialog = (restoreFocus = true) => {
+    setConfirmDeleteReading(null);
+    if (restoreFocus) {
+      queueMicrotask(() => deleteOpenerRef.current?.focus?.());
+    }
+  };
+
   const handleSave = async (payload) => {
     if (editingReading) {
       const { data } = await apiClient.put(`/readings/${editingReading.id}`, payload);
       closeDialog();
       setLastSavedId(data.id);
+      showToast('Reading updated.');
       if (data.date !== selectedDate) {
         setSelectedDate(data.date);
       } else {
@@ -89,6 +119,7 @@ export default function Readings() {
     const { data } = await apiClient.post('/readings', payload);
     closeDialog();
     setLastSavedId(data.id);
+    showToast('Reading saved.');
     if (data.date !== selectedDate) {
       setSelectedDate(data.date);
     } else {
@@ -96,13 +127,44 @@ export default function Readings() {
     }
   };
 
-  const handleDelete = async (reading) => {
+  const handleInlineAddSave = async (slot, value) => {
+    const { data } = await apiClient.post('/readings', { date: selectedDate, slot, value });
+    setInlineAddSlot('');
+    setLastSavedId(data.id);
+    showToast('Reading saved.');
+    await fetchReadings(selectedDate);
+  };
+
+  const handleInlineEditSave = async (reading, value) => {
+    const { data } = await apiClient.put(`/readings/${reading.id}`, {
+      date: reading.date,
+      slot: reading.slot,
+      value,
+    });
+    setInlineEditId(null);
+    setLastSavedId(data.id);
+    showToast('Reading updated.');
+    await fetchReadings(selectedDate);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteReading) return;
+    setDeleting(true);
     setListError('');
     try {
-      await apiClient.delete(`/readings/${reading.id}`);
+      await apiClient.delete(`/readings/${confirmDeleteReading.id}`);
+      closeDeleteDialog(false);
+      showToast('Reading deleted.');
       await fetchReadings(selectedDate);
     } catch (err) {
-      setListError(getErrorMessage(err));
+      closeDeleteDialog(true);
+      setListError(
+        !err?.response
+          ? "We couldn't reach the server. Check your connection and try again."
+          : getErrorMessage(err)
+      );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -111,7 +173,10 @@ export default function Readings() {
     setSelectedDate(nextDate);
     setEditingReading(null);
     setPreselectedSlot('');
+    setInlineAddSlot('');
+    setInlineEditId(null);
     setDialogOpen(false);
+    setConfirmDeleteReading(null);
   };
 
   const summaryText =
@@ -183,32 +248,75 @@ export default function Readings() {
         </div>
       </header>
 
-      {listError && <ErrorMessage message={listError} variant="banner" />}
+      {listError && (
+        <div className="error-retry-box">
+          <ErrorMessage message={listError} variant="banner" />
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            onClick={() => fetchReadings(selectedDate)}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <section className="rail-section" aria-busy={loading}>
         {loading ? (
-          <p className="loading-text">Loading readings…</p>
+          <ol className="day-rail" aria-label="Loading readings">
+            {SLOTS.map((item) => (
+              <li key={item.value} className="slot-row skeleton-row" aria-hidden="true">
+                <span className="slot-node" />
+                <span className="skeleton-block skeleton-label" />
+                <span className="skeleton-block skeleton-value" />
+              </li>
+            ))}
+          </ol>
         ) : (
           <ol className="day-rail">
             {SLOTS.map((item) => {
               const reading = readingsBySlot.get(item.value) || null;
+              const inlineMode =
+                reading && inlineEditId === reading.id
+                  ? 'edit'
+                  : !reading && inlineAddSlot === item.value
+                    ? 'add'
+                    : null;
+
               return (
                 <SlotRow
                   key={item.value}
                   slot={item.value}
                   label={item.label}
                   reading={reading}
+                  inlineMode={inlineMode}
                   highlight={Boolean(reading && reading.id === lastSavedId)}
-                  onAdd={openAddDialog}
-                  onEdit={openEditDialog}
-                  onDelete={handleDelete}
+                  onStartAdd={(slotValue) => {
+                    setInlineEditId(null);
+                    setInlineAddSlot(slotValue);
+                  }}
+                  onStartEdit={(targetReading) => {
+                    setInlineAddSlot('');
+                    setInlineEditId(targetReading.id);
+                  }}
+                  onOpenFullEdit={openEditDialog}
+                  onCancelInline={() => {
+                    setInlineAddSlot('');
+                    setInlineEditId(null);
+                  }}
+                  onSaveInline={(val) =>
+                    inlineMode === 'edit' && reading
+                      ? handleInlineEditSave(reading, val)
+                      : handleInlineAddSave(item.value, val)
+                  }
+                  onDelete={openDeleteDialog}
                 />
               );
             })}
           </ol>
         )}
 
-        <p className="rail-summary">{summaryText}</p>
+        {!loading && <p className="rail-summary">{summaryText}</p>}
       </section>
 
       <ReadingForm
@@ -219,6 +327,13 @@ export default function Readings() {
         editingReading={editingReading}
         onSave={handleSave}
         onClose={closeDialog}
+      />
+
+      <ConfirmDialog
+        reading={confirmDeleteReading}
+        deleting={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => closeDeleteDialog(true)}
       />
     </div>
   );
