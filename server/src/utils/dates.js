@@ -33,3 +33,44 @@ export function isValidDateString(value) {
     utc.getUTCDate() === day
   );
 }
+
+function padTwo(value) {
+  return String(value).padStart(2, '0');
+}
+
+function formatDate(year, month, day) {
+  return `${String(year).padStart(4, '0')}-${padTwo(month)}-${padTwo(day)}`;
+}
+
+/**
+ * Returns the single-day { from, to } range for a YYYY-MM-DD date string.
+ */
+export function getDailyRange(dateStr) {
+  return { from: dateStr, to: dateStr };
+}
+
+/**
+ * Returns the month-to-date { from, to } range from the 1st of dateStr's month through dateStr.
+ */
+export function getMonthToDateRange(dateStr) {
+  const [year, month] = dateStr.split('-').map(Number);
+  return {
+    from: formatDate(year, month, 1),
+    to: dateStr,
+  };
+}
+
+/**
+ * Returns the full previous calendar month { from, to } range for a YYYY-MM-DD date string.
+ */
+export function getPreviousMonthRange(dateStr) {
+  const [year, month] = dateStr.split('-').map(Number);
+  const prevYear = month === 1 ? year - 1 : year;
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const lastDay = new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
+
+  return {
+    from: formatDate(prevYear, prevMonth, 1),
+    to: formatDate(prevYear, prevMonth, lastDay),
+  };
+}
