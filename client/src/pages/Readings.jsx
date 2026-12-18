@@ -18,9 +18,12 @@ export default function Readings() {
   const [readings, setReadings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [editingReading, setEditingReading] = useState(null);
   const [preselectedSlot, setPreselectedSlot] = useState('');
-  const formSectionRef = useRef(null);
+  const [lastSavedId, setLastSavedId] = useState(null);
+
+  const openerRef = useRef(null);
 
   const fetchReadings = useCallback(async (date) => {
     setLoading(true);
@@ -39,20 +42,42 @@ export default function Readings() {
     fetchReadings(selectedDate);
   }, [fetchReadings, selectedDate]);
 
+  useEffect(() => {
+    if (!lastSavedId) return;
+    const timer = setTimeout(() => setLastSavedId(null), 2000);
+    return () => clearTimeout(timer);
+  }, [lastSavedId]);
+
   const readingsBySlot = new Map(readings.map((item) => [item.slot, item]));
   const nextOpenSlot = SLOTS.find((item) => !readingsBySlot.has(item.value))?.value || SLOTS[0].value;
+  const loggedSlots = readings.map((item) => item.slot);
 
-  const focusFormForAdd = (slotValue) => {
+  const openAddDialog = (slotValue) => {
+    openerRef.current = document.activeElement;
     setEditingReading(null);
     setPreselectedSlot(slotValue);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setDialogOpen(true);
+  };
+
+  const openEditDialog = (reading) => {
+    openerRef.current = document.activeElement;
+    setEditingReading(reading);
+    setPreselectedSlot('');
+    setDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setDialogOpen(false);
+    setEditingReading(null);
+    setPreselectedSlot('');
+    queueMicrotask(() => openerRef.current?.focus?.());
   };
 
   const handleSave = async (payload) => {
     if (editingReading) {
       const { data } = await apiClient.put(`/readings/${editingReading.id}`, payload);
-      setEditingReading(null);
-      setPreselectedSlot('');
+      closeDialog();
+      setLastSavedId(data.id);
       if (data.date !== selectedDate) {
         setSelectedDate(data.date);
       } else {
@@ -62,7 +87,8 @@ export default function Readings() {
     }
 
     const { data } = await apiClient.post('/readings', payload);
-    setPreselectedSlot('');
+    closeDialog();
+    setLastSavedId(data.id);
     if (data.date !== selectedDate) {
       setSelectedDate(data.date);
     } else {
@@ -74,9 +100,6 @@ export default function Readings() {
     setListError('');
     try {
       await apiClient.delete(`/readings/${reading.id}`);
-      if (editingReading?.id === reading.id) {
-        setEditingReading(null);
-      }
       await fetchReadings(selectedDate);
     } catch (err) {
       setListError(getErrorMessage(err));
@@ -88,6 +111,7 @@ export default function Readings() {
     setSelectedDate(nextDate);
     setEditingReading(null);
     setPreselectedSlot('');
+    setDialogOpen(false);
   };
 
   const summaryText =
@@ -151,7 +175,7 @@ export default function Readings() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => focusFormForAdd(nextOpenSlot)}
+            onClick={() => openAddDialog(nextOpenSlot)}
           >
             <Plus size={18} aria-hidden="true" />
             <span>Add reading</span>
@@ -166,38 +190,36 @@ export default function Readings() {
           <p className="loading-text">Loading readings…</p>
         ) : (
           <ol className="day-rail">
-            {SLOTS.map((item) => (
-              <SlotRow
-                key={item.value}
-                slot={item.value}
-                label={item.label}
-                reading={readingsBySlot.get(item.value) || null}
-                onAdd={(slotValue) => focusFormForAdd(slotValue)}
-                onEdit={(reading) => {
-                  setEditingReading(reading);
-                  formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }}
-                onDelete={handleDelete}
-              />
-            ))}
+            {SLOTS.map((item) => {
+              const reading = readingsBySlot.get(item.value) || null;
+              return (
+                <SlotRow
+                  key={item.value}
+                  slot={item.value}
+                  label={item.label}
+                  reading={reading}
+                  highlight={Boolean(reading && reading.id === lastSavedId)}
+                  onAdd={openAddDialog}
+                  onEdit={openEditDialog}
+                  onDelete={handleDelete}
+                />
+              );
+            })}
           </ol>
         )}
 
         <p className="rail-summary">{summaryText}</p>
       </section>
 
-      <div ref={formSectionRef}>
-        <ReadingForm
-          selectedDate={selectedDate}
-          preselectedSlot={preselectedSlot}
-          editingReading={editingReading}
-          onSave={handleSave}
-          onCancelEdit={() => {
-            setEditingReading(null);
-            setPreselectedSlot('');
-          }}
-        />
-      </div>
+      <ReadingForm
+        isOpen={dialogOpen}
+        selectedDate={selectedDate}
+        preselectedSlot={preselectedSlot}
+        loggedSlots={loggedSlots}
+        editingReading={editingReading}
+        onSave={handleSave}
+        onClose={closeDialog}
+      />
     </div>
   );
 }

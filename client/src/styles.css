@@ -240,6 +240,9 @@ select {
 }
 
 .error-text {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
   margin: var(--s-1) 0 0;
   color: var(--error);
   font-size: 0.9375rem;
@@ -247,6 +250,9 @@ select {
 }
 
 .error-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
   margin: 0 0 var(--s-4);
   padding: var(--s-3) var(--s-4);
   background: var(--error-bg);
@@ -255,6 +261,10 @@ select {
   border-radius: var(--r-sm);
   font-size: 0.9375rem;
   font-weight: 700;
+}
+
+.error-icon {
+  flex-shrink: 0;
 }
 
 .auth-switch {
@@ -499,7 +509,173 @@ select {
   font-size: 0.9375rem;
 }
 
-/* Transitional layout rules for ReadingForm & Reports until U3–U4 */
+.slot-row.just-saved {
+  animation: saved-highlight 700ms ease-out forwards;
+}
+
+@keyframes saved-highlight {
+  from {
+    background: var(--in-range-bg);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-row.just-saved {
+    background: var(--in-range-bg);
+  }
+}
+
+/* Native <dialog> ReadingForm (U3) */
+.reading-dialog {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0;
+  box-shadow: var(--shadow-float);
+  width: 100%;
+  max-width: 100%;
+  margin: auto auto 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+.reading-dialog[open] {
+  animation: dialog-slide-up 180ms ease-out;
+}
+
+@media (min-width: 640px) {
+  .reading-dialog {
+    max-width: 480px;
+    width: calc(100% - var(--s-5));
+    margin: auto;
+    border-radius: var(--r-lg);
+  }
+}
+
+.reading-dialog::backdrop {
+  background: rgba(20, 26, 51, 0.55);
+}
+
+@keyframes dialog-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dialog-surface {
+  padding: var(--s-5);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.slot-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.slot-fieldset legend {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  margin-bottom: var(--s-2);
+}
+
+.slot-radio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s-2);
+}
+
+.slot-radio-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: var(--s-3);
+  min-height: var(--tap);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color 100ms ease, background-color 100ms ease;
+}
+
+.slot-radio-card input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+}
+
+.slot-radio-card:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.slot-radio-card.is-selected {
+  border-color: var(--brand);
+  background: var(--paper);
+}
+
+.slot-radio-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slot-radio-label {
+  font-size: 0.9375rem;
+}
+
+.slot-radio-hint {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.stepper-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-2);
+}
+
+.stepper-btn {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.stepper-input {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+/* Transitional layout rules for Reports until PR 13 (U4–U5) */
 .date-bar {
   display: flex;
   align-items: center;
