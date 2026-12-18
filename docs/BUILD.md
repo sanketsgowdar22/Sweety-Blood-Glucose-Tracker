@@ -1,5 +1,7 @@
 # Sweety – Blood Glucose Tracker: Project Build Document
 
+*Bonus tasks and the UI upgrade are in BUILD_EXTENDED.md (sections 20 onward).*
+
 *Prepared for a fresher (Python, HTML, CSS; learning JavaScript) building the Sweety assignment in 3 days with Antigravity. Stack: Node.js + Express, PostgreSQL, React.*
 
 ## 0. How to use this document
