@@ -3,16 +3,8 @@ import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import Login from './pages/Login.jsx';
+import Readings from './pages/Readings.jsx';
 import Register from './pages/Register.jsx';
-
-function ReadingsPlaceholder() {
-  return (
-    <section className="card">
-      <h1>Readings</h1>
-      <p className="muted">Readings page coming in PR 7.</p>
-    </section>
-  );
-}
 
 function ReportsPlaceholder() {
   return (
@@ -36,7 +28,7 @@ export default function App() {
               path="/readings"
               element={
                 <ProtectedRoute>
-                  <ReadingsPlaceholder />
+                  <Readings />
                 </ProtectedRoute>
               }
             />
