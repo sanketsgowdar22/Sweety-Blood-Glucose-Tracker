@@ -16,12 +16,18 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(() => readStoredUser());
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+  const [sessionMessage, setSessionMessage] = useState('');
 
-  const clearSession = useCallback(() => {
+  const clearSession = useCallback((message = '') => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     setToken(null);
     setUser(null);
+    setSessionMessage(message);
+  }, []);
+
+  const clearSessionMessage = useCallback(() => {
+    setSessionMessage('');
   }, []);
 
   const saveSession = useCallback((nextToken, nextUser) => {
@@ -29,6 +35,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
     setToken(nextToken);
     setUser(nextUser);
+    setSessionMessage('');
   }, []);
 
   useEffect(() => {
@@ -87,6 +94,8 @@ export function AuthProvider({ children }) {
         user,
         token,
         loading,
+        sessionMessage,
+        clearSessionMessage,
         isAuthenticated: Boolean(token),
         login,
         register,

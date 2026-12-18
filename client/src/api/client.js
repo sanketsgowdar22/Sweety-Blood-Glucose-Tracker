@@ -33,7 +33,7 @@ apiClient.interceptors.response.use(
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       if (onUnauthorized) {
-        onUnauthorized();
+        onUnauthorized('Your session ended. Log in again to continue.');
       }
     }
 

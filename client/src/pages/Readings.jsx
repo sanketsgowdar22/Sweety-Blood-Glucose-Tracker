@@ -66,7 +66,7 @@ export default function Readings() {
     <div>
       <section className="card date-bar">
         <div>
-          <h1>Daily Readings</h1>
+          <h1 tabIndex={-1}>Daily Readings</h1>
           <p className="muted">Viewing {formatDisplayDate(selectedDate)}</p>
         </div>
 
