@@ -5,15 +5,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import Login from './pages/Login.jsx';
 import Readings from './pages/Readings.jsx';
 import Register from './pages/Register.jsx';
-
-function ReportsPlaceholder() {
-  return (
-    <section className="card">
-      <h1>Reports</h1>
-      <p className="muted">Reports page coming in PR 8.</p>
-    </section>
-  );
-}
+import Reports from './pages/Reports.jsx';
 
 export default function App() {
   return (
@@ -36,7 +28,7 @@ export default function App() {
               path="/reports"
               element={
                 <ProtectedRoute>
-                  <ReportsPlaceholder />
+                  <Reports />
                 </ProtectedRoute>
               }
             />
