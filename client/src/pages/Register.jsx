@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { getApiError } from '../api/client.js';
@@ -11,6 +12,7 @@ export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -34,9 +36,9 @@ export default function Register() {
   };
 
   return (
-    <section className="card auth-card">
-      <h1>Create your Sweety account</h1>
-      <p className="muted">Start logging up to 4 glucose readings per day.</p>
+    <section className="panel auth-card">
+      <h1 tabIndex={-1}>Create account</h1>
+      <p className="muted auth-subtitle">Log your glucose up to four times a day.</p>
 
       {error && !error.field && <ErrorMessage message={error.message} variant="banner" />}
 
@@ -74,24 +76,40 @@ export default function Register() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="register-password">Password (min 8 characters)</label>
-          <input
-            id="register-password"
-            type="password"
-            value={password}
-            minLength={8}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              setError(null);
-            }}
-            required
-            autoComplete="new-password"
-          />
+          <label htmlFor="register-password">Password</label>
+          <p id="password-rule" className="field-hint">
+            At least 8 characters.
+          </p>
+          <div className="password-field">
+            <input
+              id="register-password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              minLength={8}
+              aria-describedby="password-rule"
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError(null);
+              }}
+              required
+              autoComplete="new-password"
+            />
+            <button
+              type="button"
+              className="btn btn-secondary password-toggle"
+              aria-pressed={showPassword}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              <span>{showPassword ? 'Hide' : 'Show'}</span>
+            </button>
+          </div>
           {error?.field === 'password' && <ErrorMessage message={error.message} />}
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? 'Creating account...' : 'Register'}
+          {submitting ? 'Creating account…' : 'Create account'}
         </button>
       </form>
 

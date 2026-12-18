@@ -56,7 +56,7 @@ export default function Reports() {
     <div>
       <section className="card date-bar">
         <div>
-          <h1>Glucose Reports</h1>
+          <h1 tabIndex={-1}>Glucose Reports</h1>
           <p className="muted">Summary relative to {formatDisplayDate(selectedDate)}</p>
         </div>
 
