@@ -6,6 +6,7 @@ import ErrorMessage from './ErrorMessage.jsx';
 
 export default function ReadingForm({
   selectedDate,
+  preselectedSlot = '',
   editingReading,
   onSave,
   onCancelEdit,
@@ -27,11 +28,11 @@ export default function ReadingForm({
       setError(null);
     } else {
       setDate(selectedDate);
-      setSlot('');
+      setSlot(preselectedSlot || '');
       setValue('');
       setError(null);
     }
-  }, [editingReading, selectedDate]);
+  }, [editingReading, preselectedSlot, selectedDate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

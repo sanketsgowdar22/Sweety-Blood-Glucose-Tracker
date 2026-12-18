@@ -272,7 +272,234 @@ select {
   color: var(--ink-soft);
 }
 
-/* Transitional layout rules for Readings & Reports until U2–U4 */
+/* Day Rail (Readings page, U2) */
+.readings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.rail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.day-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.day-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.btn-icon {
+  min-width: var(--tap);
+  padding: var(--s-2);
+}
+
+.go-to-day input {
+  width: auto;
+}
+
+.rail-section {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: var(--s-4) 0;
+}
+
+.day-rail {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.day-rail::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  background: var(--line);
+}
+
+.slot-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-6);
+  border-radius: var(--r-md);
+  transition: background-color 100ms ease;
+}
+
+.slot-row:hover,
+.slot-row:focus-within {
+  background: var(--surface);
+}
+
+.slot-node {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  z-index: 1;
+}
+
+.slot-row.is-logged .slot-node {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.slot-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 185px;
+}
+
+.slot-icon {
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.slot-label {
+  font-weight: 700;
+}
+
+.slot-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex: 1;
+}
+
+.slot-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.slot-value {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.slot-value small {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-sm);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.chip-in-range {
+  background: var(--in-range-bg);
+  color: var(--in-range);
+}
+
+.chip-low {
+  background: var(--low-bg);
+  color: var(--low);
+}
+
+.chip-high {
+  background: var(--high-bg);
+  color: var(--high);
+}
+
+.slot-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.btn-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: var(--s-1) var(--s-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--r-sm);
+  color: var(--brand);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-text:hover {
+  background: var(--paper);
+}
+
+.btn-text-danger {
+  color: var(--error);
+}
+
+.slot-open-action {
+  display: flex;
+  align-items: center;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: var(--s-1) var(--s-3);
+  background: transparent;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  color: var(--ink-soft);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.rail-summary {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+/* Transitional layout rules for ReadingForm & Reports until U3–U4 */
 .date-bar {
   display: flex;
   align-items: center;
