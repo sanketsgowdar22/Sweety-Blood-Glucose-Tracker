@@ -5,7 +5,7 @@ Track up to 4 daily blood glucose readings (mg/dl) per user with strict server-s
 Repository: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker
 
 ## Tech stack
-Node.js 20+, Express 4, PostgreSQL 15+ (`pg` raw SQL), React 18 (Vite), `react-router-dom`, `axios`, JWT, `bcrypt`, Jest + Supertest, Docker.
+Node.js 20+, Express 4, PostgreSQL 15+ (`pg` raw SQL), React 18 (Vite), `react-router-dom`, `axios`, JWT, `bcrypt`, Vitest + Supertest, Docker.
 
 ## Prerequisites
 - **Local setup:** Node.js 20+, PostgreSQL 15+
@@ -21,7 +21,7 @@ docker compose -f docker/docker-compose.yml up --build
 ```
 - **Frontend UI:** http://localhost:5173
 - **API health check:** http://localhost:4000/api/health
-- **PostgreSQL (host port):** `localhost:5433` (database `sweety`, initialized automatically from `server/db/schema.sql`)
+- **PostgreSQL (host port):** `localhost:5433` (database `sweety`; migrations in `server/db/migrations/` run automatically when the `server` container boots)
 
 Stop or reset:
 ```bash
@@ -43,7 +43,7 @@ docker compose -f docker/docker-compose.yml down -v   # stop containers and wipe
    npm run migrate
    npm run dev            # API listening on http://localhost:4000
    ```
-   *(If you run tests against a fresh `sweety_test` database, `server/tests/helpers/testDb.js` automatically applies `schema.sql` before test suites run.)*
+   *(Versioned SQL migrations in `server/db/migrations/` are tracked in `schema_migrations`. Vitest's `globalSetup` automatically runs them on `sweety_test` before `npm test`.)*
 3. Start the React frontend in a second terminal:
    ```bash
    cd client
@@ -56,7 +56,7 @@ docker compose -f docker/docker-compose.yml down -v   # stop containers and wipe
 cd server
 npm test
 ```
-Runs Jest (`--experimental-vm-modules --runInBand`) + Supertest against `TEST_DATABASE_URL` (`sweety_test`).
+Runs Vitest (`fileParallelism: false`) + Supertest against `TEST_DATABASE_URL` (`sweety_test`).
 
 ## API summary
 All protected routes require `Authorization: Bearer <token>`. Error responses always follow `{ "error": { "code", "message", "field"? } }`.
@@ -110,4 +110,5 @@ Merged PR history: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Track
 - Add pagination on `GET /api/readings` for long reading histories.
 
 ## Bonus done
-None (core requirements plus the Section 17 Docker setup).
+- **Docker** (`PR #9`): full-stack Docker Compose setup (`postgres:16`, Node API, Nginx-served React client)
+- **Versioned database migrations** (`PR #11`): transactional `server/db/migrations/*.sql` runner with `schema_migrations` tracking, Vitest + `globalSetup`

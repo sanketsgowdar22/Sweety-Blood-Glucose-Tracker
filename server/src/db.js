@@ -5,7 +5,7 @@ import config from './config.js';
 // so local timezone offsets never shift a reading to the previous/next day.
 pg.types.setTypeParser(1082, (value) => value);
 
-const isTestEnv = config.nodeEnv === 'test' || Boolean(process.env.JEST_WORKER_ID);
+const isTestEnv = config.nodeEnv === 'test' || Boolean(process.env.VITEST);
 
 const connectionString = isTestEnv
   ? config.testDatabaseUrl || config.databaseUrl
