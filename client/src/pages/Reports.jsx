@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import apiClient, { getErrorMessage } from '../api/client.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import ReportCard from '../components/ReportCard.jsx';
@@ -15,52 +15,41 @@ export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
+  const fetchReports = useCallback(async (date) => {
+    setLoading(true);
+    setError('');
+    try {
+      const [dailyRes, mtdRes, monthlyRes] = await Promise.all([
+        apiClient.get('/reports/daily', { params: { date } }),
+        apiClient.get('/reports/month-to-date', { params: { date } }),
+        apiClient.get('/reports/monthly', { params: { date } }),
+      ]);
 
-    async function fetchReports() {
-      setLoading(true);
-      setError('');
-      try {
-        const [dailyRes, mtdRes, monthlyRes] = await Promise.all([
-          apiClient.get('/reports/daily', { params: { date: selectedDate } }),
-          apiClient.get('/reports/month-to-date', { params: { date: selectedDate } }),
-          apiClient.get('/reports/monthly', { params: { date: selectedDate } }),
-        ]);
-
-        if (active) {
-          setReports({
-            daily: dailyRes.data,
-            monthToDate: mtdRes.data,
-            monthly: monthlyRes.data,
-          });
-        }
-      } catch (err) {
-        if (active) {
-          setError(getErrorMessage(err));
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
+      setReports({
+        daily: dailyRes.data,
+        monthToDate: mtdRes.data,
+        monthly: monthlyRes.data,
+      });
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
+  }, []);
 
-    fetchReports();
-    return () => {
-      active = false;
-    };
-  }, [selectedDate]);
+  useEffect(() => {
+    fetchReports(selectedDate);
+  }, [fetchReports, selectedDate]);
 
   return (
-    <div>
-      <section className="card date-bar">
+    <div className="reports-page">
+      <header className="reports-header">
         <div>
           <h1 tabIndex={-1}>Glucose Reports</h1>
-          <p className="muted">Summary relative to {formatDisplayDate(selectedDate)}</p>
+          <p className="muted reports-subtitle">Summary relative to {formatDisplayDate(selectedDate)}</p>
         </div>
 
-        <div className="form-group">
+        <div className="form-group reports-date-field">
           <label htmlFor="report-date">Select date</label>
           <input
             id="report-date"
@@ -70,21 +59,25 @@ export default function Reports() {
             onChange={(e) => setSelectedDate(e.target.value || today)}
           />
         </div>
-      </section>
+      </header>
 
       {error && <ErrorMessage message={error} variant="banner" />}
 
       {loading ? (
-        <section className="card">
-          <p className="loading-text">Loading reports...</p>
-        </section>
+        <p className="loading-text">Loading reports…</p>
       ) : (
-        <div className="reports-grid">
-          <ReportCard title="Daily" report={reports.daily} />
-          <ReportCard title="Month-to-date" report={reports.monthToDate} />
-          <ReportCard title="Previous month" report={reports.monthly} />
+        <div className="reports-layout">
+          <ReportCard title="Daily" report={reports.daily} variant="main" />
+          <div className="reports-range-pair">
+            <ReportCard title="Month to date" report={reports.monthToDate} />
+            <ReportCard title="Previous month" report={reports.monthly} />
+          </div>
         </div>
       )}
+
+      <p className="reference-note">
+        Ranges shown are general references. Follow your doctor&apos;s advice.
+      </p>
     </div>
   );
 }
