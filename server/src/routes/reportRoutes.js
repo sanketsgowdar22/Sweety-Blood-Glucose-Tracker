@@ -9,5 +9,6 @@ router.use(requireAuth);
 router.get('/daily', reportController.daily);
 router.get('/month-to-date', reportController.monthToDate);
 router.get('/monthly', reportController.monthly);
+router.get('/chart', reportController.chart);
 
 export default router;

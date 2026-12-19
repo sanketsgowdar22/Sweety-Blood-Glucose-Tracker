@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import apiClient, { getErrorMessage } from '../api/client.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import ReadingsChart from '../components/ReadingsChart.jsx';
 import ReportCard from '../components/ReportCard.jsx';
 import { formatDisplayDate, getTodayDateString } from '../utils/dates.js';
 
@@ -14,6 +15,11 @@ export default function Reports() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [chartRange, setChartRange] = useState('month-to-date');
+  const [chartReport, setChartReport] = useState(null);
+  const [chartLoading, setChartLoading] = useState(true);
+  const [chartError, setChartError] = useState('');
 
   const fetchReports = useCallback(async (date) => {
     setLoading(true);
@@ -41,9 +47,32 @@ export default function Reports() {
     }
   }, []);
 
+  const fetchChart = useCallback(async (range, date) => {
+    setChartLoading(true);
+    setChartError('');
+    try {
+      const { data } = await apiClient.get('/reports/chart', {
+        params: { range, date },
+      });
+      setChartReport(data);
+    } catch (err) {
+      if (!err?.response) {
+        setChartError("We couldn't reach the server. Check your connection and try again.");
+      } else {
+        setChartError(getErrorMessage(err));
+      }
+    } finally {
+      setChartLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchReports(selectedDate);
   }, [fetchReports, selectedDate]);
+
+  useEffect(() => {
+    fetchChart(chartRange, selectedDate);
+  }, [chartRange, fetchChart, selectedDate]);
 
   return (
     <div className="reports-page">
@@ -104,6 +133,15 @@ export default function Reports() {
           </div>
         </div>
       )}
+
+      <ReadingsChart
+        chartReport={chartReport}
+        range={chartRange}
+        onRangeChange={setChartRange}
+        loading={chartLoading}
+        error={chartError}
+        onRetry={() => fetchChart(chartRange, selectedDate)}
+      />
 
       <p className="reference-note">
         Ranges shown are general references. Follow your doctor&apos;s advice.

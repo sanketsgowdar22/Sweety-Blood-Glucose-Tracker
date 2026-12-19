@@ -26,3 +26,16 @@ export async function monthly(req, res, next) {
     next(err);
   }
 }
+
+export async function chart(req, res, next) {
+  try {
+    const report = await reportService.getChartReport(
+      req.user.id,
+      req.query.range,
+      req.query.date
+    );
+    res.status(200).json(report);
+  } catch (err) {
+    next(err);
+  }
+}

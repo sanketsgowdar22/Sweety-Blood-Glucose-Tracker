@@ -75,6 +75,7 @@ All protected routes require `Authorization: Bearer <token>`. Error responses al
 | `GET /api/reports/daily?date=YYYY-MM-DD` | Yes | Daily stats + slot-ordered `readings` array |
 | `GET /api/reports/month-to-date?date=YYYY-MM-DD` | Yes | 1st of month through selected date stats |
 | `GET /api/reports/monthly?date=YYYY-MM-DD` | Yes | Whole previous calendar month stats |
+| `GET /api/reports/chart?range=month-to-date\|previous-month&date=YYYY-MM-DD` | Yes | Ascending daily readings & 1-decimal averages for trend chart |
 
 ## Assumptions
 1. **Auth:** JWT access token (7-day expiry) sent in `Authorization: Bearer <token>` and stored in `localStorage`.
@@ -89,6 +90,7 @@ All protected routes require `Authorization: Bearer <token>`. Error responses al
 10. **User isolation:** Every readings and reports query filters by `user_id = $1`; accessing/modifying another user's reading ID returns `404` (not `403`) so IDs cannot be probed.
 11. **Raw SQL:** Built directly with `pg` parameterized queries (`$1`, `$2`, ...) and no ORM.
 12. **Pagination:** `GET /api/readings` returns `{ data, page, limit, total, totalPages }` (default `page=1`, `limit=20`, max `100`); requesting a page beyond `totalPages` returns `200` with `data: []`.
+13. **Chart reference band:** The `70–180 mg/dl` reference band on the Reports chart is a general display aid only, not medical advice.
 
 ## Development workflow
 This project was built incrementally using one branch and one reviewed pull request per feature, Conventional Commit messages, and squash merges onto `main`:
@@ -116,4 +118,5 @@ Merged PR history: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Track
 - **Versioned database migrations** (`PR #11`): transactional `server/db/migrations/*.sql` runner with `schema_migrations` tracking, Vitest + `globalSetup`
 - **UI polish — shell, Day Rail & reading dialog** (`PR #12`): design tokens (`light`/`dark`), self-hosted Bricolage Grotesque & Atkinson Hyperlegible fonts, accessible mobile tab bar, Day Rail timeline, and native `<dialog>` add/edit modal
 - **UI polish — Reports RangeBar, states & toasts** (`PR #13`): `RangeBar` visual summary, read-only Daily slot breakdown, skeleton loaders, network Retry actions, native `<dialog>` delete confirmation, and accessible `Toast` notifications
-- **Pagination & demo seed** (`feature/pagination`): paginated `GET /api/readings` (`?page=&limit=`), `/history` page with URL search params, and dev-only `npm run seed:demo` (`demo@sweety.test` / `Demo@1234`)
+- **Pagination & demo seed** (`PR #14`): paginated `GET /api/readings` (`?page=&limit=`), `/history` page with URL search params, and dev-only `npm run seed:demo` (`demo@sweety.test` / `Demo@1234`)
+- **Reports trend chart** (`feature/reports-chart`): `GET /api/reports/chart`, Recharts multi-slot `LineChart` with distinct marker shapes, `70–180 mg/dl` reference band, range toggle, and accessible table view
