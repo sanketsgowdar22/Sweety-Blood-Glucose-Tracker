@@ -102,7 +102,7 @@ All protected routes require `Authorization: Bearer <token>`. Error responses al
 
 ## Development workflow
 This project was built incrementally using one branch and one reviewed pull request per feature, Conventional Commit messages, and squash merges onto `main`:
-- [PR #1](https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker/pull/1) (`chore/project-setup`): repository layout, `.gitignore`, `.env.example`, PR template, `docs/BUILD.md`
+- [PR #1](https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker/pull/1) (`chore/project-setup`): repository layout, `.gitignore`, `.env.example`, PR template, `docs/build/BUILD.md`
 - [PR #2](https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker/pull/2) (`feature/backend-foundation`): Express app, config, `pg` pool with `DATE` parser fix, schema & migrate script, health route
 - [PR #3](https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker/pull/3) (`feature/auth`): register, login, `/me`, JWT middleware, auth API tests
 - [PR #4](https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker/pull/4) (`feature/readings-crud`): readings CRUD, pure validator, date utils, unit & API tests
