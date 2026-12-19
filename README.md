@@ -1,14 +1,16 @@
 # Sweety - Blood Glucose Tracker
 
+[![CI](https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker/actions/workflows/ci.yml)
+
 Track up to 4 daily blood glucose readings (mg/dl) per user with strict server-side validation and daily, month-to-date, and previous-month reports.
 
 Repository: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker
 
 ## Tech stack
-Node.js 20+, Express 4, PostgreSQL 15+ (`pg` raw SQL), React 18 (Vite), `react-router-dom`, `axios`, JWT, `bcrypt`, Vitest + Supertest, Docker.
+Node.js 22+, Express 4, PostgreSQL 15+ (`pg` raw SQL), React 18 (Vite), `react-router-dom`, `axios`, JWT, `bcrypt`, Vitest + Supertest, Docker.
 
 ## Prerequisites
-- **Local setup:** Node.js 20+, PostgreSQL 15+
+- **Local setup:** Node.js 22+, PostgreSQL 15+
 - **Docker setup:** Docker Desktop / Docker Compose v2
 
 ## Setup
@@ -126,4 +128,5 @@ Merged PR history: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Track
 - **UI polish — Reports RangeBar, states & toasts** (`PR #13`): `RangeBar` visual summary, read-only Daily slot breakdown, skeleton loaders, network Retry actions, native `<dialog>` delete confirmation, and accessible `Toast` notifications
 - **Pagination & demo seed** (`PR #14`): paginated `GET /api/readings` (`?page=&limit=`), `/history` page with URL search params, and dev-only `npm run seed:demo` (`demo@sweety.test` / `Demo@1234`)
 - **Reports trend chart** (`PR #15`): `GET /api/reports/chart`, Recharts multi-slot `LineChart` with distinct marker shapes, `70–180 mg/dl` reference band, range toggle, and accessible table view
-- **Frontend tests** (`test/frontend-rtl`): Vitest + React Testing Library tests for `ReadingForm`, `ReportCard`, `ProtectedRoute`, `getErrorMessage`, and `toChartData`
+- **Frontend tests** (`PR #16`): Vitest + React Testing Library tests for `ReadingForm`, `ReportCard`, `ProtectedRoute`, `getErrorMessage`, and `toChartData`
+- **GitHub Actions CI** (`chore/github-actions-ci`): automated `server-tests` (Postgres 16) and `client` (Vitest + Vite build) checks on PRs and pushes to `main`
