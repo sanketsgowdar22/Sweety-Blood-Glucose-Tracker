@@ -7,10 +7,10 @@ Track up to 4 daily blood glucose readings (mg/dl) per user with strict server-s
 Repository: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Tracker
 
 ## Tech stack
-Node.js 20+, Express 4, PostgreSQL 15+ (`pg` raw SQL), React 18 (Vite), `react-router-dom`, `axios`, JWT, `bcrypt`, Vitest + Supertest, Docker.
+Node.js 22+, Express 4, PostgreSQL 15+ (`pg` raw SQL), React 18 (Vite), `react-router-dom`, `axios`, JWT, `bcrypt`, Vitest + Supertest, Docker.
 
 ## Prerequisites
-- **Local setup:** Node.js 20+, PostgreSQL 15+
+- **Local setup:** Node.js 22+, PostgreSQL 15+
 - **Docker setup:** Docker Desktop / Docker Compose v2
 
 ## Setup
