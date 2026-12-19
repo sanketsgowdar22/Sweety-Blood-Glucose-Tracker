@@ -2,8 +2,12 @@ import * as readingService from '../services/readingService.js';
 
 export async function list(req, res, next) {
   try {
-    const readings = await readingService.listReadings(req.user.id, req.query.date);
-    res.status(200).json(readings);
+    const result = await readingService.listReadings(req.user.id, {
+      date: req.query.date,
+      page: req.query.page,
+      limit: req.query.limit,
+    });
+    res.status(200).json(result);
   } catch (err) {
     next(err);
   }

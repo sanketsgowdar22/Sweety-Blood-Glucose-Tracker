@@ -39,7 +39,7 @@ export default function Readings() {
     setListError('');
     try {
       const { data } = await apiClient.get('/readings', { params: { date } });
-      setReadings(data);
+      setReadings(data.data || []);
     } catch (err) {
       if (!err?.response) {
         setListError("We couldn't reach the server. Check your connection and try again.");

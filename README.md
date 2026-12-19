@@ -44,6 +44,7 @@ docker compose -f docker/docker-compose.yml down -v   # stop containers and wipe
    npm run dev            # API listening on http://localhost:4000
    ```
    *(Versioned SQL migrations in `server/db/migrations/` are tracked in `schema_migrations`. Vitest's `globalSetup` automatically runs them on `sweety_test` before `npm test`.)*
+   *(Optional, development only: run `npm run seed:demo` inside `server/` to populate 60 days of deterministic sample data for `demo@sweety.test` / `Demo@1234`.)*
 3. Start the React frontend in a second terminal:
    ```bash
    cd client
@@ -67,7 +68,7 @@ All protected routes require `Authorization: Bearer <token>`. Error responses al
 | `POST /api/auth/register` | No | Register `{ name, email, password }` → `201 { user, token }` |
 | `POST /api/auth/login` | No | Login `{ email, password }` → `200 { user, token }` |
 | `GET /api/auth/me` | Yes | Current authenticated user `{ user }` |
-| `GET /api/readings` | Yes | List user's readings (optional `?date=YYYY-MM-DD`) |
+| `GET /api/readings` | Yes | List user's readings paginated (`?page=1&limit=20&date=YYYY-MM-DD`) → `{ data, page, limit, total, totalPages }` |
 | `POST /api/readings` | Yes | Create reading `{ date, slot, value }` → `201` |
 | `PUT /api/readings/:id` | Yes | Update own reading `{ date, slot, value }` → `200` |
 | `DELETE /api/readings/:id` | Yes | Delete own reading → `204` |
@@ -87,6 +88,7 @@ All protected routes require `Authorization: Bearer <token>`. Error responses al
 9. **Average & Empty periods:** `ROUND(AVG(value)::numeric, 1)` is computed in PostgreSQL and converted to a JavaScript number; empty periods (`count === 0`) return `null` for `highest`, `lowest`, and `average` (never `0` or `NaN`).
 10. **User isolation:** Every readings and reports query filters by `user_id = $1`; accessing/modifying another user's reading ID returns `404` (not `403`) so IDs cannot be probed.
 11. **Raw SQL:** Built directly with `pg` parameterized queries (`$1`, `$2`, ...) and no ORM.
+12. **Pagination:** `GET /api/readings` returns `{ data, page, limit, total, totalPages }` (default `page=1`, `limit=20`, max `100`); requesting a page beyond `totalPages` returns `200` with `data: []`.
 
 ## Development workflow
 This project was built incrementally using one branch and one reviewed pull request per feature, Conventional Commit messages, and squash merges onto `main`:
@@ -113,4 +115,5 @@ Merged PR history: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Track
 - **Docker** (`PR #9`): full-stack Docker Compose setup (`postgres:16`, Node API, Nginx-served React client)
 - **Versioned database migrations** (`PR #11`): transactional `server/db/migrations/*.sql` runner with `schema_migrations` tracking, Vitest + `globalSetup`
 - **UI polish — shell, Day Rail & reading dialog** (`PR #12`): design tokens (`light`/`dark`), self-hosted Bricolage Grotesque & Atkinson Hyperlegible fonts, accessible mobile tab bar, Day Rail timeline, and native `<dialog>` add/edit modal
-- **UI polish — Reports RangeBar, states & toasts** (`feature/ui-reports-states`): `RangeBar` visual summary, read-only Daily slot breakdown, skeleton loaders, network Retry actions, native `<dialog>` delete confirmation, and accessible `Toast` notifications
+- **UI polish — Reports RangeBar, states & toasts** (`PR #13`): `RangeBar` visual summary, read-only Daily slot breakdown, skeleton loaders, network Retry actions, native `<dialog>` delete confirmation, and accessible `Toast` notifications
+- **Pagination & demo seed** (`feature/pagination`): paginated `GET /api/readings` (`?page=&limit=`), `/history` page with URL search params, and dev-only `npm run seed:demo` (`demo@sweety.test` / `Demo@1234`)
