@@ -1,7 +1,7 @@
 # Sweety – UI Polish Design Plan (`feature/ui-polish`, PR 12)
 
-> Design specification derived from [docs/skills.md](skills.md) and [docs/BUILD_EXTENDED.md](BUILD_EXTENDED.md) Section 23.
-> Behaviour, API contracts, accessible form labels, and the 5 exact server validation messages from [docs/BUILD.md](BUILD.md) Section 7 remain unchanged.
+> Design specification derived from [docs/design/skills.md](skills.md) and [docs/build/BUILD_EXTENDED.md](../build/BUILD_EXTENDED.md) Section 23.
+> Behaviour, API contracts, accessible form labels, and the 5 exact server validation messages from [docs/build/BUILD.md](../build/BUILD.md) Section 7 remain unchanged.
 
 ---
 

@@ -2,7 +2,7 @@
 One or two sentences.
 
 ## Why?
-Which requirement or phase of docs/BUILD.md this covers.
+Which requirement or phase of docs/build/BUILD.md this covers.
 
 ## How to test
 1. Steps or curl commands

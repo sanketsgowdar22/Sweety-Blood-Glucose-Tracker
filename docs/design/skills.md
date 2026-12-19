@@ -1,6 +1,6 @@
 # Sweety – UI Skills: interactive, aesthetic frontend and components
 
-> **Purpose.** This file tells Antigravity (and you) how to turn Sweety's very simple interface into a distinctive, accessible, pleasant one, without changing any behaviour. Save it as `docs/skills.md`. It is used by section 23 of `docs/BUILD_EXTENDED.md` (`feature/ui-polish`) and by every later UI change (history page, chart, doctor screens).
+> **Purpose.** This file tells Antigravity (and you) how to turn Sweety's very simple interface into a distinctive, accessible, pleasant one, without changing any behaviour. Save it as `docs/design/skills.md`. It is used by section 23 of `docs/build/BUILD_EXTENDED.md` (`feature/ui-polish`) and by every later UI change (history page, chart, doctor screens).
 >
 > **If your Antigravity setup has a dedicated "skills" feature** that expects a specific folder or file format, copy this content into that format (check Antigravity's current documentation). The content works as plain instructions too: reference it in your project rules and in each UI prompt.
 
@@ -424,11 +424,11 @@ These are common tells of a generated, templated interface. Do not use them unle
 **Prompts (paste one at a time)**
 
 ```
-U1. Read docs/skills.md. Show me a short design plan for Sweety (tokens, type roles, an ASCII wireframe of the Readings page) and wait for my approval. Then create client/src/styles/tokens.css and base.css exactly from sections 2 and 3, install and import the two fonts from section 4, and build the app shell from section 5 (top bar, mobile tab bar, skip link, route titles). Do not change any behaviour or API call.
+U1. Read docs/design/skills.md. Show me a short design plan for Sweety (tokens, type roles, an ASCII wireframe of the Readings page) and wait for my approval. Then create client/src/styles/tokens.css and base.css exactly from sections 2 and 3, install and import the two fonts from section 4, and build the app shell from section 5 (top bar, mobile tab bar, skip link, route titles). Do not change any behaviour or API call.
 ```
 
 ```
-U2. Following section 6 of docs/skills.md, rebuild the Readings page as the Day Rail with SlotRow components, the date controls and the summary line. Keep all existing data fetching. Keep Edit and Delete working. Commit when it works and show me how to check it at 390 px and 1280 px.
+U2. Following section 6 of docs/design/skills.md, rebuild the Readings page as the Day Rail with SlotRow components, the date controls and the summary line. Keep all existing data fetching. Keep Edit and Delete working. Commit when it works and show me how to check it at 390 px and 1280 px.
 ```
 
 ```
@@ -444,7 +444,7 @@ U5. Following sections 9 and 10, add placeholder loading states, error states wi
 ```
 
 ```
-U6. Do the accessibility pass from section 12 of docs/skills.md: audit the app against every checkbox, list what fails, fix it, and report what you changed. Then critique the final screenshots against section 13 and remove one unnecessary element.
+U6. Do the accessibility pass from section 12 of docs/design/skills.md: audit the app against every checkbox, list what fails, fix it, and report what you changed. Then critique the final screenshots against section 13 and remove one unnecessary element.
 ```
 
 For the chart, use the prompt in `BUILD_EXTENDED.md` section 25 together with section 8 of this file. For the doctor screens (BUILD_EXTENDED.md section 30), reuse the same components and add a visible "Viewing {name}'s data. Read-only." banner.

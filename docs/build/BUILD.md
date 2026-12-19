@@ -1,6 +1,6 @@
 # Sweety – Blood Glucose Tracker: Project Build Document
 
-*Bonus tasks and the UI upgrade are in BUILD_EXTENDED.md (sections 20 onward).*
+*Bonus tasks and the UI upgrade are in [BUILD_EXTENDED.md](BUILD_EXTENDED.md) (sections 20 onward).*
 
 *Prepared for a fresher (Python, HTML, CSS; learning JavaScript) building the Sweety assignment in 3 days with Antigravity. Stack: Node.js + Express, PostgreSQL, React.*
 
@@ -335,13 +335,13 @@ If you fall behind: skip all bonuses, keep the UI plain, and keep the tests shor
 
 ## 13. Antigravity prompts, phase by phase
 
-**Before you start:** create an empty sweety folder, open it in Antigravity, and paste the “project rules” below into the project’s rules or instructions file (or at the top of your first prompt if you are unsure where it goes). Ask the agent to show you its plan first and approve it before it edits files. Paste this whole document into the project as docs/BUILD.md so the agent can read it. Features and settings in Antigravity change, so check its current docs if a menu is not where you expect.
+**Before you start:** create an empty sweety folder, open it in Antigravity, and paste the “project rules” below into the project’s rules or instructions file (or at the top of your first prompt if you are unsure where it goes). Ask the agent to show you its plan first and approve it before it edits files. Paste this whole document into the project as docs/build/BUILD.md so the agent can read it. Features and settings in Antigravity change, so check its current docs if a menu is not where you expect.
 
 **Project rules (paste once)**
 
 ```
 You are helping a beginner build Sweety, a blood glucose tracker (Node.js + Express 4, PostgreSQL with the pg library, React 18 + Vite).
-Read docs/BUILD.md first. It is the source of truth for the schema, API, validation messages and report rules.
+Read docs/build/BUILD.md first. It is the source of truth for the schema, API, validation messages and report rules.
 Rules:
 - Use ES modules. Keep files small and names clear. Add short comments that explain WHY, not what.
 - Flow is route -> controller -> service -> db. No business rules in routes.
@@ -355,7 +355,7 @@ Rules:
 **Phase 1 – Backend setup**
 
 ```
-Phase 1. Create the server folder per section 5 of docs/BUILD.md: package.json (type module, scripts: dev, start, migrate, test), config.js, db.js with a pg Pool and pg.types.setTypeParser(1082, v => v), app.js and index.js, AppError, errorHandler middleware, constants.js (slots with labels, MIN_VALUE 40, MAX_VALUE 600). Add db/schema.sql exactly as in section 6 and db/migrate.js. Add a GET /api/health route. Add .env.example and .gitignore. Show me how to run the migration and start the server.
+Phase 1. Create the server folder per section 5 of docs/build/BUILD.md: package.json (type module, scripts: dev, start, migrate, test), config.js, db.js with a pg Pool and pg.types.setTypeParser(1082, v => v), app.js and index.js, AppError, errorHandler middleware, constants.js (slots with labels, MIN_VALUE 40, MAX_VALUE 600). Add db/schema.sql exactly as in section 6 and db/migrate.js. Add a GET /api/health route. Add .env.example and .gitignore. Show me how to run the migration and start the server.
 ```
 
 **Phase 2 – Auth**
@@ -379,7 +379,7 @@ Phase 4. Implement the three report endpoints from sections 8 and 9. Put all dat
 **Phase 5 – Frontend**
 
 ```
-Phase 5. Create the client folder with Vite + React. Build the pages and components in section 10 of docs/BUILD.md: AuthContext, protected routes, Login, Register, Readings (date picker, ReadingForm for add and edit, ReadingList with delete), and Reports (three ReportCards with empty states). Show server error messages next to the right field. Use plain CSS in one file. Do it in two steps: first auth + API client, then readings + reports. Pause after step one so I can test.
+Phase 5. Create the client folder with Vite + React. Build the pages and components in section 10 of docs/build/BUILD.md: AuthContext, protected routes, Login, Register, Readings (date picker, ReadingForm for add and edit, ReadingList with delete), and Reports (three ReportCards with empty states). Show server error messages next to the right field. Use plain CSS in one file. Do it in two steps: first auth + API client, then readings + reports. Pause after step one so I can test.
 ```
 
 **Phase 6 – Tests**
@@ -391,7 +391,7 @@ Phase 6. Write the tests listed in section 11 using Jest and Supertest with the 
 **Phase 7 – README and review**
 
 ```
-Phase 7. Write README.md using the template in section 14 of docs/BUILD.md. Then review the whole project for: missing await, queries not filtered by user_id, plain-text passwords or secrets in code, unused files, and any place where an error message does not match section 7 exactly. List problems first, then fix them.
+Phase 7. Write README.md using the template in section 14 of docs/build/BUILD.md. Then review the whole project for: missing await, queries not filtered by user_id, plain-text passwords or secrets in code, unused files, and any place where an error message does not match section 7 exactly. List problems first, then fix them.
 ```
 
 **Habits that make Antigravity useful for learning**
@@ -619,7 +619,7 @@ cd server && npm test
 **Antigravity prompt (Phase 8)**
 
 ```
-Phase 8. Add Docker support as described in section 17 of docs/BUILD.md: docker-compose.yml at the root with db (postgres:16, healthcheck, schema.sql mounted into docker-entrypoint-initdb.d, named volume), server and client services; server/Dockerfile; client/Dockerfile (multi-stage build with nginx) and nginx.conf with the SPA fallback; .dockerignore files. Do not change application code except where needed to read config from environment variables. Then give me the exact commands to start, stop and reset everything, and tell me how to verify each service is healthy.
+Phase 8. Add Docker support as described in section 17 of docs/build/BUILD.md: docker-compose.yml at the root with db (postgres:16, healthcheck, schema.sql mounted into docker-entrypoint-initdb.d, named volume), server and client services; server/Dockerfile; client/Dockerfile (multi-stage build with nginx) and nginx.conf with the SPA fallback; .dockerignore files. Do not change application code except where needed to read config from environment variables. Then give me the exact commands to start, stop and reset everything, and tell me how to verify each service is healthy.
 ```
 
 **Docker troubleshooting**
@@ -667,7 +667,7 @@ Make small commits (a few per PR), each one working on its own. Avoid messages l
 
 **The PR plan (one PR per item, merged in this order)**
 
-- **PR 1 – chore/project-setup:** folder structure, .gitignore, .env.example, README skeleton, docs/BUILD.md. (Day 1)
+- **PR 1 – chore/project-setup:** folder structure, .gitignore, .env.example, README skeleton, docs/build/BUILD.md. (Day 1)
 - **PR 2 – feature/backend-foundation:** Express app, config, db.js with the type parser, schema.sql, migrate script, error handler, health route. (Day 1)
 - **PR 3 – feature/auth:** register, login, /me, JWT middleware, plus its API tests. (Day 1)
 - **PR 4 – feature/readings-crud:** readings endpoints, validator, dates utils, plus validator unit tests and readings API tests. If it grows past about 400 changed lines, split it: feature/reading-validation first, then feature/readings-crud. (Day 1–2)
@@ -707,7 +707,7 @@ Then:
 One or two sentences.
 
 ## Why?
-Which requirement or phase of docs/BUILD.md this covers.
+Which requirement or phase of docs/build/BUILD.md this covers.
 
 ## How to test
 1. Steps or curl commands
@@ -741,7 +741,7 @@ Git rules:
 Useful follow-up prompt before you merge each PR:
 
 ```
-Review the diff of this branch against main as a strict code reviewer. Check for missing await, queries not filtered by user_id, validation messages that differ from docs/BUILD.md section 7, missing tests, leftover console.log and unused code. List problems by file and fix only the ones I approve.
+Review the diff of this branch against main as a strict code reviewer. Check for missing await, queries not filtered by user_id, validation messages that differ from docs/build/BUILD.md section 7, missing tests, leftover console.log and unused code. List problems by file and fix only the ones I approve.
 ```
 
 You still make the merge decision yourself, and you should be able to explain every PR in your own words.
@@ -807,7 +807,7 @@ jobs:
 
 **This document is not the README.** It is the build spec for you and Antigravity. The README is a separate, shorter file that you and the agent write during the project (template in section 14). Use the pieces like this:
 
-- **docs/BUILD.md:** save this whole document into the project at docs/BUILD.md (copy the text, or export it from the doc as Markdown). The agent reads it as the source of truth.
+- **docs/build/BUILD.md:** save this whole document into the project at docs/build/BUILD.md (copy the text, or export it from the doc as Markdown). The agent reads it as the source of truth.
 - **Project rules:** paste the combined rules block below once into Antigravity’s rules or instructions (or at the top of your first prompt if unsure).
 - **Prompts:** paste the kickoff prompt below first, then the phase prompts from section 13 one at a time.
 - **README.md:** do not paste this document. Create it from the section 14 template (first as a skeleton in PR 1, finished in the last PR).
@@ -832,7 +832,7 @@ git push -u origin main
 
 ```
 You are helping a beginner build Sweety, a blood glucose tracker (Node.js + Express 4, PostgreSQL with the pg library, React 18 + Vite, Docker).
-Read docs/BUILD.md first. It is the source of truth for the schema, API, validation messages, report rules, Docker setup and Git workflow.
+Read docs/build/BUILD.md first. It is the source of truth for the schema, API, validation messages, report rules, Docker setup and Git workflow.
 Code rules:
 - Use ES modules. Keep files small and names clear. Comments explain WHY, not what.
 - Flow is route -> controller -> service -> db. No business rules in routes.
@@ -853,7 +853,7 @@ Git rules:
 **Kickoff prompt (paste first, before Phase 1)**
 
 ```
-Read docs/BUILD.md fully and summarise the plan back to me in 10 lines so I can confirm you understood it. Then initialise a local Git repository on branch main, add a .gitignore (node_modules, .env, dist, coverage), a short README.md skeleton and .github/pull_request_template.md from section 18, and make one commit: 'chore: initial commit'. Do NOT create or connect any remote repository and do NOT push. I will create the GitHub repository myself and tell you when the remote is ready. After that, wait for my instruction before starting Phase 1 on the branch chore/project-setup.
+Read docs/build/BUILD.md fully and summarise the plan back to me in 10 lines so I can confirm you understood it. Then initialise a local Git repository on branch main, add a .gitignore (node_modules, .env, dist, coverage), a short README.md skeleton and .github/pull_request_template.md from section 18, and make one commit: 'chore: initial commit'. Do NOT create or connect any remote repository and do NOT push. I will create the GitHub repository myself and tell you when the remote is ready. After that, wait for my instruction before starting Phase 1 on the branch chore/project-setup.
 ```
 
 **Before you submit:** confirm that the repository you created is the one with all merged PRs, that it is accessible to the reviewers (public, or invited as collaborators if private), and that the README contains its URL and the setup steps.

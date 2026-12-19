@@ -1,12 +1,12 @@
 # Sweety – Extended Build Document (Bonus Tasks)
 
 > **This is the extended version. It must be added to the existing `BUILD.md`, not used instead of it.**
-> Save this file as `docs/BUILD_EXTENDED.md` next to `docs/BUILD.md`, and add one line at the top of `BUILD.md`:
+> Save this file as `docs/build/BUILD_EXTENDED.md` next to `docs/build/BUILD.md`, and add one line at the top of `BUILD.md`:
 > *"Bonus tasks and the UI upgrade are in BUILD_EXTENDED.md (sections 20 onward)."*
 >
 > Sections 1–19 of `BUILD.md` stay the source of truth for the required features, validation messages, API, Docker (section 17) and the Git/PR workflow (sections 18–19). Numbering here continues at **20**. Where this file changes something from `BUILD.md`, it says so in a **"Changes from BUILD.md"** note.
 >
-> Companion file: `docs/skills.md` holds the UI and component guidance used in section 23.
+> Companion file: `docs/design/skills.md` holds the UI and component guidance used in section 23.
 
 ## Current status (as of this document)
 
@@ -39,9 +39,9 @@ Four decisions were made for this repository. Where a later section says somethi
 - The accessible names of the form controls stay exactly `Date`, `Time slot` and `Glucose value (mg/dl)`.
 - This keeps the backend contract and the React Testing Library queries in section 26 from drifting. If a test fails after a UI change, restore the label or message; do not edit the test to match.
 
-**4. Documentation files and the `v1.0.0` snapshot.** `docs/BUILD_EXTENDED.md` and `docs/skills.md` are currently **untracked** on `main`. Do not commit them directly to `main`.
+**4. Documentation files and the `v1.0.0` snapshot.** `docs/build/BUILD_EXTENDED.md` and `docs/design/skills.md` are currently **untracked** on `main`. Do not commit them directly to `main`.
 
-- They are committed in **PR 11 (`chore/db-migrations`)**, together with a one-line cross-reference at the top of `docs/BUILD.md`: *"Bonus tasks and the UI upgrade are in BUILD_EXTENDED.md (sections 20 onward)."* Use a separate commit such as `docs: add extended build guide and UI skills`, so the PR history stays readable. (If you prefer one idea per PR, a tiny `docs/extended-build-docs` PR first works equally well.)
+- They are committed in **PR 11 (`chore/db-migrations`)**, together with a one-line cross-reference at the top of `docs/build/BUILD.md`: *"Bonus tasks and the UI upgrade are in BUILD_EXTENDED.md (sections 20 onward)."* Use a separate commit such as `docs: add extended build guide and UI skills`, so the PR history stays readable. (If you prefer one idea per PR, a tiny `docs/extended-build-docs` PR first works equally well.)
 - Optionally, **before creating PR 11**, tag the current `main` commit `4b4185d` as `v1.0.0` (section 20). Tagging first means the tag does not contain the new docs.
 
 ---
@@ -155,14 +155,14 @@ The `sh -c` wrapper is needed because the exec form does not understand `&&` by 
 **Antigravity prompt**
 
 ```
-Branch chore/db-migrations. Implement section 22 of docs/BUILD_EXTENDED.md. Move db/schema.sql to db/migrations/001_initial.sql, rewrite db/migrate.js to apply unapplied migrations in order inside transactions and record them in schema_migrations, update docker/server.Dockerfile so CMD is ["sh", "-c", "npm run migrate && node src/index.js"] and remove the schema.sql mount from docker/docker-compose.yml (build context stays .. and all commands use -f docker/docker-compose.yml), add a Jest globalSetup that migrates the test database, and add the two tests described. Put the commits in this order: 1) feat: versioned migrations, 2) chore: run migrations on container start, 3) test: migration tests, 4) docs: add docs/BUILD_EXTENDED.md and docs/skills.md plus the one-line cross-reference at the top of docs/BUILD.md. Do not change any API behaviour. Verify that docker compose -f docker/docker-compose.yml up --build still works on both a fresh volume and an existing one, and tell me how you verified it.
+Branch chore/db-migrations. Implement section 22 of docs/build/BUILD_EXTENDED.md. Move db/schema.sql to db/migrations/001_initial.sql, rewrite db/migrate.js to apply unapplied migrations in order inside transactions and record them in schema_migrations, update docker/server.Dockerfile so CMD is ["sh", "-c", "npm run migrate && node src/index.js"] and remove the schema.sql mount from docker/docker-compose.yml (build context stays .. and all commands use -f docker/docker-compose.yml), add a Jest globalSetup that migrates the test database, and add the two tests described. Put the commits in this order: 1) feat: versioned migrations, 2) chore: run migrations on container start, 3) test: migration tests, 4) docs: add docs/build/BUILD_EXTENDED.md and docs/design/skills.md plus the one-line cross-reference at the top of docs/build/BUILD.md. Do not change any API behaviour. Verify that docker compose -f docker/docker-compose.yml up --build still works on both a fresh volume and an existing one, and tell me how you verified it.
 ```
 
 ---
 
 ## 23. UI polish (`feature/ui-polish`)
 
-The functionality is complete, the interface is plain. Use `docs/skills.md` as the single source of truth for the design system, components, motion, accessibility and copy. Do it **before** charts and frontend tests, so charts use the same design tokens and tests are written against final labels.
+The functionality is complete, the interface is plain. Use `docs/design/skills.md` as the single source of truth for the design system, components, motion, accessibility and copy. Do it **before** charts and frontend tests, so charts use the same design tokens and tests are written against final labels.
 
 **Scope (keep it to one PR, or two if the diff passes about 600 lines)**
 
@@ -253,7 +253,7 @@ Always pass limit and offset as parameters. Do not build SQL strings from query 
 **Antigravity prompt**
 
 ```
-Branch feature/pagination. Implement section 24 of docs/BUILD_EXTENDED.md: first the seed-demo script, then the paginated GET /api/readings with validation and tests, then update the existing frontend code and tests that used the old array response, then add the /history page with URL-based pagination, following docs/skills.md for styling. Show me a plan before coding. At the end list every file that read the old response shape.
+Branch feature/pagination. Implement section 24 of docs/build/BUILD_EXTENDED.md: first the seed-demo script, then the paginated GET /api/readings with validation and tests, then update the existing frontend code and tests that used the old array response, then add the /history page with URL-based pagination, following docs/design/skills.md for styling. Show me a plan before coding. At the end list every file that read the old response shape.
 ```
 
 ---
@@ -295,7 +295,7 @@ A line chart of the month's readings on the Reports page, using Recharts (alread
 **Antigravity prompt**
 
 ```
-Branch feature/reports-chart. Implement section 25 of docs/BUILD_EXTENDED.md: the chart endpoint with tests, then ReadingsChart with toChartData and its unit test, then the Reports page integration. Use the design tokens and chart rules in docs/skills.md. Install recharts in client only. Use the demo seed data to check it visually and tell me what you saw.
+Branch feature/reports-chart. Implement section 25 of docs/build/BUILD_EXTENDED.md: the chart endpoint with tests, then ReadingsChart with toChartData and its unit test, then the Reports page integration. Use the design tokens and chart rules in docs/design/skills.md. Install recharts in client only. Use the demo seed data to check it visually and tell me what you saw.
 ```
 
 ---
@@ -382,7 +382,7 @@ The example is a pattern, not exact code. **Read `ReadingForm` first** and match
 **Antigravity prompt**
 
 ```
-Branch test/frontend-rtl. Implement section 26 of docs/BUILD_EXTENDED.md. Read ReadingForm, ReportCard, ProtectedRoute and the API client first, then set up Vitest + React Testing Library and write the listed tests using labels and roles. Run them and fix failures in the tests only if the test is wrong; if the component is wrong, tell me before changing it.
+Branch test/frontend-rtl. Implement section 26 of docs/build/BUILD_EXTENDED.md. Read ReadingForm, ReportCard, ProtectedRoute and the API client first, then set up Vitest + React Testing Library and write the listed tests using labels and roles. Run them and fix failures in the tests only if the test is wrong; if the component is wrong, tell me before changing it.
 ```
 
 ---
@@ -485,7 +485,7 @@ Call `invalidateUserReports(userId)` in `readingService` after each successful c
 **Antigravity prompt**
 
 ```
-Branch feature/redis-cache. Implement section 28 of docs/BUILD_EXTENDED.md using ioredis. Add cacheService with the per-user key-set invalidation and fail-open behaviour, wire it into the three report endpoints and the reading create/update/delete paths, add the X-Cache header, add the redis service to docker/docker-compose.yml with a healthcheck, and write the four tests. Do not change report results or response shapes. Explain to me, in plain language, why the invalidation uses a set instead of KEYS.
+Branch feature/redis-cache. Implement section 28 of docs/build/BUILD_EXTENDED.md using ioredis. Add cacheService with the per-user key-set invalidation and fail-open behaviour, wire it into the three report endpoints and the reading create/update/delete paths, add the X-Cache header, add the redis service to docker/docker-compose.yml with a healthcheck, and write the four tests. Do not change report results or response shapes. Explain to me, in plain language, why the invalidation uses a set instead of KEYS.
 ```
 
 ---
@@ -539,7 +539,7 @@ Finish with a summary line (`reminded N users`). Return `{ date, remindedUsers }
 **Antigravity prompt**
 
 ```
-Branch feature/reminder-worker. Implement section 29 of docs/BUILD_EXTENDED.md. First check the installed BullMQ version's documentation for the current way to create a repeatable job. Add findUsersMissingReadings with its tests, the queue and schedule registration, worker.js with graceful shutdown, the npm scripts, and a worker service in docker/docker-compose.yml that reuses the server image: build: { context: .., dockerfile: docker/server.Dockerfile } and command: ["node", "src/worker.js"], so it neither re-runs migrations nor starts the HTTP server. Show me how to trigger it with reminders:run-now and what the log should look like.
+Branch feature/reminder-worker. Implement section 29 of docs/build/BUILD_EXTENDED.md. First check the installed BullMQ version's documentation for the current way to create a repeatable job. Add findUsersMissingReadings with its tests, the queue and schedule registration, worker.js with graceful shutdown, the npm scripts, and a worker service in docker/docker-compose.yml that reuses the server image: build: { context: .., dockerfile: docker/server.Dockerfile } and command: ["node", "src/worker.js"], so it neither re-runs migrations nor starts the HTTP server. Show me how to trigger it with reminders:run-now and what the log should look like.
 ```
 
 ---
@@ -617,7 +617,7 @@ The Redis cache (section 28) keeps working unchanged, because it is keyed by the
 **Antigravity prompt**
 
 ```
-Branch feature/doctor-role (chore/db-migrations is already merged). Implement section 30 of docs/BUILD_EXTENDED.md in this order, pausing after each step so I can test: 1) migration 002 and the create-doctor script, 2) role in JWT and requireRole middleware, 3) patient endpoints for managing doctors, 4) doctor endpoints that reuse reportService, with assertDoctorHasPatient on every patient route, 5) the access-rule tests, 6) the frontend. Never copy report logic. Never skip the assignment check. If the PR grows past about 700 changed lines, propose a split into backend and frontend PRs.
+Branch feature/doctor-role (chore/db-migrations is already merged). Implement section 30 of docs/build/BUILD_EXTENDED.md in this order, pausing after each step so I can test: 1) migration 002 and the create-doctor script, 2) role in JWT and requireRole middleware, 3) patient endpoints for managing doctors, 4) doctor endpoints that reuse reportService, with assertDoctorHasPatient on every patient route, 5) the access-rule tests, 6) the frontend. Never copy report logic. Never skip the assignment check. If the PR grows past about 700 changed lines, propose a split into backend and frontend PRs.
 ```
 
 ---
@@ -676,7 +676,7 @@ Why the worker overrides `command`: the image's default `CMD ["sh", "-c", "npm r
 PR numbers continue from BUILD.md section 18. PR 10 is the pending README PR.
 
 1. **PR 10 – `docs/readme-final`** (pending; merge first, then tag `v1.0.0`). Section 20.
-2. **PR 11 – `chore/db-migrations`** (recommended before any schema change). Section 22. This PR also commits `docs/BUILD_EXTENDED.md` and `docs/skills.md` (currently untracked) and adds the cross-reference line at the top of `docs/BUILD.md`, each in its own commit.
+2. **PR 11 – `chore/db-migrations`** (recommended before any schema change). Section 22. This PR also commits `docs/build/BUILD_EXTENDED.md` and `docs/design/skills.md` (currently untracked) and adds the cross-reference line at the top of `docs/build/BUILD.md`, each in its own commit.
 3. **PR 12 – `feature/ui-polish`.** Section 23 and `skills.md`.
 4. **PR 13 – `feature/pagination`.** Section 24. Breaking response shape: `Readings.jsx` and `readings.api.test.js` are updated in this same PR.
 5. **PR 14 – `feature/reports-chart`.** Section 25.
@@ -721,11 +721,11 @@ Append to the combined rules in BUILD.md section 19 (do not replace them):
 
 ```
 Extended-phase rules:
-- Also read docs/BUILD_EXTENDED.md and docs/skills.md. Work only on the bonus I name in each prompt.
+- Also read docs/build/BUILD_EXTENDED.md and docs/design/skills.md. Work only on the bonus I name in each prompt.
 - Required features and their tests must keep passing. Do not change required behaviour, validation messages (BUILD.md section 7) or report maths.
 - Every bonus is its own branch and its own PR, with tests and a README update inside it.
 - Redis, the worker and doctor features must be optional: the app still starts and the required features still work without them.
-- For UI work follow docs/skills.md exactly: design tokens, accessible labels, no UI kit libraries.
+- For UI work follow docs/design/skills.md exactly: design tokens, accessible labels, no UI kit libraries.
 - Before writing code that uses a library API (BullMQ, Recharts, ioredis, Vitest), check the documentation for the installed version. Do not rely on memory for version-specific APIs.
 - Remote rules from BUILD.md still apply: never create or change a remote, never push to main, never merge a PR.
 ```
@@ -733,7 +733,7 @@ Extended-phase rules:
 **Kickoff prompt for the extended phase (paste first)**
 
 ```
-Read docs/BUILD.md, docs/BUILD_EXTENDED.md and docs/skills.md. Summarise in 10 lines what is already done and what remains. Confirm that main is clean and tests pass. Then wait: I will merge the README PR myself and tell you which bonus to start. Do not create or push anything to the remote.
+Read docs/build/BUILD.md, docs/build/BUILD_EXTENDED.md and docs/design/skills.md. Summarise in 10 lines what is already done and what remains. Confirm that main is clean and tests pass. Then wait: I will merge the README PR myself and tell you which bonus to start. Do not create or push anything to the remote.
 ```
 
 ---
