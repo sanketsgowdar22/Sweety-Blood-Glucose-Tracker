@@ -265,4 +265,84 @@ describe('Reports API', () => {
       average: null,
     });
   });
+
+  describe('GET /api/reports/chart', () => {
+    test('returns ascending grouped daily points with 1-decimal averages for both ranges', async () => {
+      const userA = await registerUser('Asha', 'asha@example.com');
+      const userB = await registerUser('Vikram', 'vikram@example.com');
+
+      await seedReading(userA.token, '2025-09-12', 'MORNING_FASTING', 100);
+      await seedReading(userA.token, '2025-09-12', 'AFTER_LUNCH', 141);
+      await seedReading(userA.token, '2025-10-05', 'AFTER_DINNER', 160);
+      await seedReading(userA.token, '2025-10-01', 'MORNING_FASTING', 96);
+      await seedReading(userA.token, '2025-10-01', 'AFTER_LUNCH', 151);
+      await seedReading(userB.token, '2025-10-02', 'MORNING_FASTING', 250);
+
+      const mtd = await request(app)
+        .get('/api/reports/chart?range=month-to-date&date=2025-10-15')
+        .set('Authorization', `Bearer ${userA.token}`);
+
+      expect(mtd.status).toBe(200);
+      expect(mtd.body).toEqual({
+        range: 'month-to-date',
+        from: '2025-10-01',
+        to: '2025-10-15',
+        points: [
+          {
+            date: '2025-10-01',
+            readings: { MORNING_FASTING: 96, AFTER_LUNCH: 151 },
+            average: 123.5,
+          },
+          {
+            date: '2025-10-05',
+            readings: { AFTER_DINNER: 160 },
+            average: 160,
+          },
+        ],
+      });
+
+      const prev = await request(app)
+        .get('/api/reports/chart?range=previous-month&date=2025-10-15')
+        .set('Authorization', `Bearer ${userA.token}`);
+
+      expect(prev.status).toBe(200);
+      expect(prev.body).toEqual({
+        range: 'previous-month',
+        from: '2025-09-01',
+        to: '2025-09-30',
+        points: [
+          {
+            date: '2025-09-12',
+            readings: { MORNING_FASTING: 100, AFTER_LUNCH: 141 },
+            average: 120.5,
+          },
+        ],
+      });
+    });
+
+    test('returns empty points array when period has no readings and rejects invalid range', async () => {
+      const { token } = await registerUser('Asha', 'asha@example.com');
+
+      const empty = await request(app)
+        .get('/api/reports/chart?date=2025-10-15')
+        .set('Authorization', `Bearer ${token}`);
+      expect(empty.status).toBe(200);
+      expect(empty.body).toEqual({
+        range: 'month-to-date',
+        from: '2025-10-01',
+        to: '2025-10-15',
+        points: [],
+      });
+
+      const badRange = await request(app)
+        .get('/api/reports/chart?range=yearly&date=2025-10-15')
+        .set('Authorization', `Bearer ${token}`);
+      expect(badRange.status).toBe(400);
+      expect(badRange.body.error).toEqual({
+        code: 'VALIDATION_ERROR',
+        message: 'Range must be month-to-date or previous-month.',
+        field: 'range',
+      });
+    });
+  });
 });

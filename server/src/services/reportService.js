@@ -94,3 +94,41 @@ export async function getMonthToDateReport(userId, rawDate) {
 export async function getMonthlyReport(userId, rawDate) {
   return buildSummaryReport('monthly', getPreviousMonthRange, userId, rawDate);
 }
+
+export async function getChartReport(userId, rawRange, rawDate) {
+  const range = rawRange === undefined || rawRange === '' ? 'month-to-date' : rawRange;
+  if (range !== 'month-to-date' && range !== 'previous-month') {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      'Range must be month-to-date or previous-month.',
+      'range'
+    );
+  }
+
+  const date = resolveReportDate(rawDate);
+  const { from, to } =
+    range === 'month-to-date' ? getMonthToDateRange(date) : getPreviousMonthRange(date);
+
+  const { rows } = await pool.query(
+    `SELECT reading_date,
+            ROUND(AVG(value)::numeric, 1) AS average,
+            json_object_agg(slot, value)  AS readings
+     FROM readings
+     WHERE user_id = $1 AND reading_date BETWEEN $2 AND $3
+     GROUP BY reading_date
+     ORDER BY reading_date ASC`,
+    [userId, from, to]
+  );
+
+  return {
+    range,
+    from,
+    to,
+    points: rows.map((row) => ({
+      date: row.reading_date,
+      readings: row.readings,
+      average: Number(row.average),
+    })),
+  };
+}
