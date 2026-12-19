@@ -80,30 +80,79 @@ async function ensureDayAndSlotRules(userId, date, slot, excludeReadingId = null
   }
 }
 
-export async function listReadings(userId, dateFilter) {
+function parsePaginationInt(rawValue, defaultValue, min, max, errorMessage, field) {
+  if (rawValue === undefined || rawValue === '') {
+    return defaultValue;
+  }
+
+  const trimmed = typeof rawValue === 'string' ? rawValue.trim() : rawValue;
+  const parsed =
+    typeof trimmed === 'number' || (typeof trimmed === 'string' && trimmed !== '')
+      ? Number(trimmed)
+      : NaN;
+
+  if (!Number.isInteger(parsed) || parsed < min || (max !== null && parsed > max)) {
+    throw new AppError(400, 'VALIDATION_ERROR', errorMessage, field);
+  }
+  return parsed;
+}
+
+export async function listReadings(userId, query = {}) {
+  const { date: dateFilter, page: rawPage, limit: rawLimit } = query;
+
+  let normalizedDate = null;
   if (dateFilter !== undefined && dateFilter !== '') {
     if (!isValidDateString(dateFilter)) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Please select a date.', 'date');
     }
-
-    const { rows } = await pool.query(
-      `SELECT id, reading_date, slot, value
-       FROM readings
-       WHERE user_id = $1 AND reading_date = $2
-       ORDER BY ${SLOT_ORDER_SQL}`,
-      [userId, dateFilter]
-    );
-    return rows.map(formatReading);
+    normalizedDate = dateFilter;
   }
 
-  const { rows } = await pool.query(
-    `SELECT id, reading_date, slot, value
-     FROM readings
-     WHERE user_id = $1
-     ORDER BY reading_date DESC, ${SLOT_ORDER_SQL}`,
-    [userId]
+  const page = parsePaginationInt(
+    rawPage,
+    1,
+    1,
+    null,
+    'Page must be a whole number of 1 or more.',
+    'page'
   );
-  return rows.map(formatReading);
+  const limit = parsePaginationInt(
+    rawLimit,
+    20,
+    1,
+    100,
+    'Limit must be a whole number between 1 and 100.',
+    'limit'
+  );
+  const offset = (page - 1) * limit;
+
+  const [dataResult, countResult] = await Promise.all([
+    pool.query(
+      `SELECT id, reading_date, slot, value
+       FROM readings
+       WHERE user_id = $1 AND ($2::date IS NULL OR reading_date = $2)
+       ORDER BY reading_date DESC, ${SLOT_ORDER_SQL}, id
+       LIMIT $3 OFFSET $4`,
+      [userId, normalizedDate, limit, offset]
+    ),
+    pool.query(
+      `SELECT COUNT(*)::int AS total
+       FROM readings
+       WHERE user_id = $1 AND ($2::date IS NULL OR reading_date = $2)`,
+      [userId, normalizedDate]
+    ),
+  ]);
+
+  const total = countResult.rows[0].total;
+  const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+
+  return {
+    data: dataResult.rows.map(formatReading),
+    page,
+    limit,
+    total,
+    totalPages,
+  };
 }
 
 export async function createReading(userId, input) {

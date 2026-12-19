@@ -1,4 +1,4 @@
-import { CalendarDays, ChartLine, Droplet, LogOut } from 'lucide-react';
+import { CalendarDays, ChartLine, Droplet, History, LogOut } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -25,6 +25,9 @@ export default function Navbar() {
               <>
                 <NavLink to="/readings" className="nav-link">
                   Readings
+                </NavLink>
+                <NavLink to="/history" className="nav-link">
+                  History
                 </NavLink>
                 <NavLink to="/reports" className="nav-link">
                   Reports
@@ -54,6 +57,10 @@ export default function Navbar() {
           <NavLink to="/readings" className="mobile-tab">
             <CalendarDays size={20} aria-hidden="true" />
             <span>Readings</span>
+          </NavLink>
+          <NavLink to="/history" className="mobile-tab">
+            <History size={20} aria-hidden="true" />
+            <span>History</span>
           </NavLink>
           <NavLink to="/reports" className="mobile-tab">
             <ChartLine size={20} aria-hidden="true" />

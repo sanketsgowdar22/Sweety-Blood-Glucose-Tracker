@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import ToastContainer from './components/Toast.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
+import History from './pages/History.jsx';
 import Login from './pages/Login.jsx';
 import Readings from './pages/Readings.jsx';
 import Register from './pages/Register.jsx';
@@ -14,6 +15,7 @@ const ROUTE_TITLES = {
   '/login': 'Log in – Sweety',
   '/register': 'Create account – Sweety',
   '/readings': 'Readings – Sweety',
+  '/history': 'History – Sweety',
   '/reports': 'Reports – Sweety',
 };
 
@@ -50,6 +52,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <Readings />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/history"
+                element={
+                  <ProtectedRoute>
+                    <History />
                   </ProtectedRoute>
                 }
               />
