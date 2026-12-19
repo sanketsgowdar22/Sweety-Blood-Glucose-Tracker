@@ -59,6 +59,12 @@ npm test
 ```
 Runs Vitest (`fileParallelism: false`) + Supertest against `TEST_DATABASE_URL` (`sweety_test`).
 
+```bash
+cd client
+npm test
+```
+Runs Vitest + React Testing Library component and utility tests.
+
 ## API summary
 All protected routes require `Authorization: Bearer <token>`. Error responses always follow `{ "error": { "code", "message", "field"? } }`.
 
@@ -119,4 +125,5 @@ Merged PR history: https://github.com/sanketsgowdar22/Sweety-Blood-Glucose-Track
 - **UI polish — shell, Day Rail & reading dialog** (`PR #12`): design tokens (`light`/`dark`), self-hosted Bricolage Grotesque & Atkinson Hyperlegible fonts, accessible mobile tab bar, Day Rail timeline, and native `<dialog>` add/edit modal
 - **UI polish — Reports RangeBar, states & toasts** (`PR #13`): `RangeBar` visual summary, read-only Daily slot breakdown, skeleton loaders, network Retry actions, native `<dialog>` delete confirmation, and accessible `Toast` notifications
 - **Pagination & demo seed** (`PR #14`): paginated `GET /api/readings` (`?page=&limit=`), `/history` page with URL search params, and dev-only `npm run seed:demo` (`demo@sweety.test` / `Demo@1234`)
-- **Reports trend chart** (`feature/reports-chart`): `GET /api/reports/chart`, Recharts multi-slot `LineChart` with distinct marker shapes, `70–180 mg/dl` reference band, range toggle, and accessible table view
+- **Reports trend chart** (`PR #15`): `GET /api/reports/chart`, Recharts multi-slot `LineChart` with distinct marker shapes, `70–180 mg/dl` reference band, range toggle, and accessible table view
+- **Frontend tests** (`test/frontend-rtl`): Vitest + React Testing Library tests for `ReadingForm`, `ReportCard`, `ProtectedRoute`, `getErrorMessage`, and `toChartData`
